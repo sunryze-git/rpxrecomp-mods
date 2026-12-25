@@ -10,7 +10,7 @@
 
 ## Make the folder
 
-Choose an ID of 1 to 64 lowercase letters, digits and hyphens. It names the folder and never changes.
+Choose an ID of 1 to 64 lowercase letters, digits and hyphens, not starting with a hyphen. It names the folder and never changes.
 
     mods/better-hud/
       mod.toml          what rpxrecomp reads
@@ -29,7 +29,7 @@ Choose an ID of 1 to 64 lowercase letters, digits and hyphens. It names the fold
     title_ids = ["0005000012340000"]
     patches = ["patches/hud.asm"]
 
-- `version` is three numbers. Raise it with every change to the mod's files, except `entry.toml`.
+- `version` is three numbers of at most nine digits, without leading zeros. Raise it with every change to the mod's files, except `entry.toml`.
 - `title_ids` lists each region of the game that the mod works with.
 - `programs` lists the SHA-256 of each `.rpx` the mod is made for. A mod with `[data_patches]` needs it.
   `sha256sum path/to/game.rpx` prints it.
@@ -61,7 +61,14 @@ You need Python 3.11 or newer and the `rpxrecomp` program.
 
     python3 tools/catalog.py check --rpxrecomp path/to/rpxrecomp
 
-It says what to fix. Then import the folder on Cafe's Mods page and play the game with it.
+It says what to fix. For an update, also compare with the published mods to see whether the version must rise:
+
+    git fetch https://github.com/sunryze-git/rpxrecomp-mods main
+    git worktree add ../published FETCH_HEAD
+    python3 tools/catalog.py check --base ../published/mods --rpxrecomp path/to/rpxrecomp
+    git worktree remove ../published
+
+Then import the folder on Cafe's Mods page and play the game with it.
 
 ## Open a pull request
 

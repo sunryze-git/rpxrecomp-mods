@@ -28,9 +28,9 @@ CODE_NAMES = (
     ".bat", ".cmd", ".com", ".dll", ".dylib", ".elf", ".exe", ".jar", ".js", ".msi", ".ps1", ".py", ".rpl", ".rpx",
     ".scr", ".sh", ".so", ".vbs", ".wasm",
 )  # fmt: skip
-# ELF (with .rpx and .rpl), Windows, macOS in either byte order and for several CPUs, archives of objects, scripts, Wasm.
+# ELF (with .rpx and .rpl), macOS in either byte order and for several CPUs, archives of objects, scripts, Wasm.
 CODE_STARTS = (
-    b"\x7fELF", b"MZ", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe",
+    b"\x7fELF", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe",
     b"\xca\xfe\xba\xbe", b"!<arch>\n", b"#!", b"\0asm",
 )  # fmt: skip
 # Names that Windows cannot store, or reads as something other than a file in the folder.
@@ -64,7 +64,11 @@ def is_code(path: Path) -> bool:
     if path.suffix.lower() in CODE_NAMES or re.search(r"\.so\.[0-9.]+$", path.name):
         return True
     with path.open("rb") as file:
-        return file.read(8).startswith(CODE_STARTS)
+        start = file.read(64)
+        if start.startswith(b"MZ"):  # Text can start like this too. A program says where its real header is.
+            file.seek(int.from_bytes(start[60:64], "little"))
+            return file.read(2) in (b"PE", b"NE", b"LE", b"LX")
+        return start.startswith(CODE_STARTS)
 
 
 def read_manifest(rpxrecomp: str, mod: Path) -> dict[str, list[str]]:
@@ -85,13 +89,15 @@ def read_entry(path: Path) -> tuple[dict, list[str]]:
         entry = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         return {}, [f"entry.toml cannot be read: {error}"]
-    problems = [f"entry.toml has no {key}. Add it" for key in REQUIRED if not entry.get(key)]
+    problems = [f"entry.toml has no {key}. Add it" for key in REQUIRED if key not in entry]
     problems += [f"entry.toml has an unknown key {key!r}. Remove it" for key in entry if key not in REQUIRED + OPTIONAL]
     for key in ("author", "license", "source", "summary", "min_cafe"):
         value = entry.get(key, "")
         if not isinstance(value, str) or not value.isprintable():
             problems.append(f"{key} in entry.toml must be one line of text in quotes")
             entry[key] = ""
+        elif key in entry and not value.strip():
+            problems.append(f"{key} in entry.toml is blank. Fill it in")
     if entry.get("license") and entry["license"] not in LICENSES:
         problems.append(f"the license {entry['license']!r} is not accepted. Use one of: {', '.join(LICENSES)}")
     if entry.get("source") and not re.fullmatch(r"https://[^\s/]+\.[^\s/]+(/\S*)?", entry["source"]):
@@ -101,7 +107,7 @@ def read_entry(path: Path) -> tuple[dict, list[str]]:
     if entry.get("min_cafe") and not re.fullmatch(r"\d+\.\d+\.\d+", entry["min_cafe"], re.ASCII):
         problems.append("min_cafe in entry.toml must be a version such as 1.2.0")
     changes = entry.get("changes", [])
-    if not isinstance(changes, list) or any(change not in CHANGES for change in changes):
+    if not isinstance(changes, list) or not changes and "changes" in entry or any(change not in CHANGES for change in changes):
         problems.append(f"changes in entry.toml must be a list of: {', '.join(CHANGES)}")
     return entry, problems
 
@@ -152,7 +158,7 @@ def check_mod(rpxrecomp: str, mod: Path, base: Path | None) -> tuple[dict, list[
             problems.append(f"mod.toml has {key}{'s' * (key != 'plugin')}. The catalog does not take native code")
     if "data_patch" in manifest and "program" not in manifest:
         problems.append("[data_patches] needs programs in mod.toml, the SHA-256 of each .rpx it is for")
-    used = {"mod.toml", "LICENSE", "README.md", *manifest.get("patch", [])}
+    used = {"mod.toml", "LICENSE", "README.md", *manifest.get("patch", [])} - {"mod.toml.previous"}  # Cafe removes it.
     for path in files:
         if path not in used and not path.startswith("content/"):
             problems.append(f"nothing uses {path!r}. Remove it, name it in mod.toml or move it to content/")

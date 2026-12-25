@@ -15,4 +15,4 @@ drawn by me in Inkscape" or "patches/fps.asm: written by NAME, MIT, https://..."
 
 - [ ] I made this mod, or its license lets me share it here.
 - [ ] No file was taken from a game or a console, or made by editing such a file.
-- [ ] `tools/catalog.py check` accepts it, and I played the game with it.
+- [ ] `python3 tools/catalog.py check` accepts it, and I played the game with it.

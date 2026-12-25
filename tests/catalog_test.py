@@ -91,6 +91,9 @@ class CatalogTest(unittest.TestCase):
             ('"Sample author"', "3", "author in entry.toml must be one line"),
             ('"Sample author"', r'"a\nb"', "author in entry.toml must be one line"),
             ("Shows a mod", "long " * 30, "longer than 120"),
+            ('"Sample author"', '"  "', "author in entry.toml is blank"),
+            ('"Shows a mod that replaces files."', '""', "summary in entry.toml is blank"),
+            ('["textures"]', "[]", "changes in entry.toml must be a list of"),
             ('"textures"', '"everything"', "changes in entry.toml must be a list of"),
             ('"0.2.0"', '"new"', "min_cafe in entry.toml must be a version"),
             ("min_cafe", "cafe", "unknown key 'cafe'"),
@@ -134,10 +137,12 @@ class CatalogTest(unittest.TestCase):
                 self.refuses(f"mod.toml has {key}. The catalog does not take native code")
         manifest.write_text(good)
         file = self.content / "content/file"
-        for start in (b"\x7fELF", b"MZ\x90\0", b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"!<arch>\n", b"#!/bin/sh", b"\0asm"):
+        for start in (b"\x7fELF", b"MZ".ljust(60, b"\0") + b"\x40\0\0\0PE\0\0", b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"!<arch>\n", b"#!/bin/sh", b"\0asm"):
             with self.subTest(start):
                 file.write_bytes(start)
                 self.refuses("'content/file' is a program")
+        file.write_text("MZ is a label. " * 9)
+        self.accepts()
         file.unlink()
         for name in ("a.DLL", "a.so", "a.so.1.2", "a.rpx", "a.bat"):
             with self.subTest(name):
@@ -186,6 +191,10 @@ class CatalogTest(unittest.TestCase):
                 (self.patch / name).write_text("text")
                 self.refuses(f"nothing uses '{name}'")
                 (self.patch / name).unlink()
+        # Cafe keeps the old manifest under this name, so a mod cannot use it for a patch.
+        (self.patch / "patches/patch_sample.asm").rename(self.patch / "mod.toml.previous")
+        self.edit(self.patch / "mod.toml", "patches/patch_sample.asm", "mod.toml.previous")
+        self.refuses("nothing uses 'mod.toml.previous'")
 
     def test_stray_file(self):
         (self.mods / "notes.txt").write_text("text")

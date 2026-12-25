@@ -70,7 +70,9 @@ the pull request form asks where each content file came from.
 - [x] Checker, samples and tests
 - [x] Index
 - [x] Contributor rules, pull request form and workflow file
-- [ ] Independent review
+- [x] Independent review (GPT-6.3 Astra, 2026-12-25). It found three blocking problems, fixed with tests: a patch named
+      `mod.toml.previous`, which Cafe removes; decimal numbers that rpxrecomp and Cafe read differently, fixed in
+      rpxrecomp; and blank text in `entry.toml`. The fixes had no second review.
 
 ## Details settled while building
 
@@ -79,6 +81,10 @@ the pull request form asks where each content file came from.
 - `README.md` and `LICENSE` are allowed beside the mod's own files.
 - Names that Windows cannot store are refused.
 - The licenses leave out the non-commercial ones (CC BY-NC). Texture packs often use them, so this may come up.
+
+- The workflow does not run the import test, because that needs a Qt build of Cafe. Run it locally with
+  `MODSTORE_TEST` set to rpxrecomp's `modstore_test`.
+- The workflow uses rpxrecomp's `main`, so `rpxrecomp mod` has to be merged there before the catalog is published.
 
 ## Friction
 

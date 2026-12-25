@@ -10,6 +10,6 @@ The tools are under the [GPL-2.0-or-later](LICENSE).
 
 ## The index
 
-`tools/catalog.py build index.json` checks every mod and writes a list of them for programs to read. It has a
+`python3 tools/catalog.py build index.json` checks every mod and writes a list of them for programs to read. It has a
 `format` number and `mods`. Each mod has what its `mod.toml` and `entry.toml` say, and its `files`: the path in the
 mod's folder, the size in bytes and the SHA-256. `entry.toml` is not among the files, because it is not installed.
