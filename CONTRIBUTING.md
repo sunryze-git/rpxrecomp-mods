@@ -72,5 +72,6 @@ Then import the folder on Cafe's Mods page and play the game with it.
 
 ## Open a pull request
 
-Put one mod in each pull request and fill in the form. The same check runs there. It cannot tell whether a file came
+Put one mod in each pull request and fill in the form. The same check runs there. `main` only takes pull requests that
+passed it, on a branch that has the newest `main`, so update yours if another mod was added first. The check cannot tell whether a file came
 from a game, so a person reads the mod too, and may ask how a file was made.
