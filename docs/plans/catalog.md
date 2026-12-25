@@ -35,7 +35,7 @@ size and SHA-256.
    An archive can be added to the index later.
 2. **One reader of `mod.toml`.** The checker asks `rpxrecomp` how it reads a manifest instead of having a third
    parser that could disagree. This needs a small command in the main repository, such as
-   `rpxrecomp mod-info <folder>`, as its own PR.
+   `rpxrecomp mod <folder>`, as its own PR.
 3. **Only the newest version is offered.** Older ones stay in the history.
 4. **The tools are GPL-2.0-or-later, like rpxrecomp.** Each mod names its own license.
 
@@ -66,10 +66,24 @@ the pull request form asks where each content file came from.
 
 ## Chunks
 
-- [ ] In rpxrecomp: the command that prints how a manifest is read, with tests
-- [ ] Checker, samples and tests
-- [ ] Index
-- [ ] Contributor rules, pull request form and workflow file
+- [x] In rpxrecomp: `rpxrecomp mod <folder>` prints how a manifest is read, with a test (branch `feat/mod-info`, local)
+- [x] Checker, samples and tests
+- [x] Index
+- [x] Contributor rules, pull request form and workflow file
+- [ ] Independent review
+
+## Details settled while building
+
+- "What it changes" is a short list of fixed words, so that Browse can filter by them.
+- A change to `entry.toml` alone needs no higher version, because Cafe does not install that file.
+- `README.md` and `LICENSE` are allowed beside the mod's own files.
+- Names that Windows cannot store are refused.
+- The licenses leave out the non-commercial ones (CC BY-NC). Texture packs often use them, so this may come up.
+
+## Friction
+
+- `mod.toml` looks like TOML but is not: `10001000 = "f32:1.5"` is refused, and only the form without quotes works.
+- The PR watch reported passing checks of the old head right after a force-push.
 
 ## Later
 
