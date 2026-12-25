@@ -192,9 +192,13 @@ class CatalogTest(unittest.TestCase):
                 self.refuses(f"nothing uses '{name}'")
                 (self.patch / name).unlink()
         # Cafe keeps the old manifest under this name, so a mod cannot use it for a patch.
-        (self.patch / "patches/patch_sample.asm").rename(self.patch / "mod.toml.previous")
-        self.edit(self.patch / "mod.toml", "patches/patch_sample.asm", "mod.toml.previous")
-        self.refuses("nothing uses 'mod.toml.previous'")
+        before = "patches/patch_sample.asm"
+        for name in ("mod.toml.previous", "Mod.toml.PREVIOUS"):
+            with self.subTest(name):
+                (self.patch / before).rename(self.patch / name)
+                self.edit(self.patch / "mod.toml", before, name)
+                self.refuses(f"nothing uses '{name}'")
+                before = name
 
     def test_stray_file(self):
         (self.mods / "notes.txt").write_text("text")

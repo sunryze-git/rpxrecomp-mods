@@ -158,9 +158,10 @@ def check_mod(rpxrecomp: str, mod: Path, base: Path | None) -> tuple[dict, list[
             problems.append(f"mod.toml has {key}{'s' * (key != 'plugin')}. The catalog does not take native code")
     if "data_patch" in manifest and "program" not in manifest:
         problems.append("[data_patches] needs programs in mod.toml, the SHA-256 of each .rpx it is for")
-    used = {"mod.toml", "LICENSE", "README.md", *manifest.get("patch", [])} - {"mod.toml.previous"}  # Cafe removes it.
+    used = {"mod.toml", "LICENSE", "README.md", *manifest.get("patch", [])}
     for path in files:
-        if path not in used and not path.startswith("content/"):
+        # Cafe removes mod.toml.previous, on some systems in any case.
+        if (path not in used or path.casefold() == "mod.toml.previous") and not path.startswith("content/"):
             problems.append(f"nothing uses {path!r}. Remove it, name it in mod.toml or move it to content/")
 
     listed = [{"path": path, "size": file.stat().st_size, "sha256": digest(file)} for path, file in files.items()]
