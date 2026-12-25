@@ -1,7 +1,7 @@
 # Mod catalog
 
-Status: approved by the user on 2026-12-25. Local work and commits only. Creating the public repository, pushing
-anything and publishing a mod are separate questions.
+Status: approved by the user on 2026-12-25, and the repository made public the same day. Publishing a mod is a
+separate question each time.
 
 ## Goal
 
