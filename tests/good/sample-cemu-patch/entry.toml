@@ -1,0 +1,5 @@
+author = "Sample author"
+license = "MIT"
+source = "https://example.com/sample-cemu-patch"
+summary = "Shows a mod that patches code."
+changes = ["frame-rate"]

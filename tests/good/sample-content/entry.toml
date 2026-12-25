@@ -1,0 +1,6 @@
+author = "Sample author"
+license = "CC-BY-4.0"
+source = "https://example.com/sample-content"
+summary = "Shows a mod that replaces files."
+changes = ["textures"]
+min_cafe = "0.2.0"

@@ -1,0 +1,3 @@
+# The index lists the hash of each file, so nothing may change line endings.
+/mods/** -text
+/tests/good/** -text

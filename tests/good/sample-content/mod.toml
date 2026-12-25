@@ -1,0 +1,5 @@
+[mod]
+id = "sample-content"
+version = "0.1.0"
+name = "Sample content"
+title_ids = ["0005000012340000"]

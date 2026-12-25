@@ -1,0 +1,9 @@
+[mod]
+id = "sample-data-patch"
+version = "2.10.3"
+name = "Sample data patch"
+title_ids = ["0005000012340000"]
+programs = ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+
+[data_patches]
+10001000 = f32:1.5

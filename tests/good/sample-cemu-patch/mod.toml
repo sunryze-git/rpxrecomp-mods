@@ -1,0 +1,6 @@
+[mod]
+id = "sample-cemu-patch"
+version = "1.0.0"
+name = "Sample Cemu patch"
+title_ids = ["0005000012340000", "0005000012340100"]
+patches = ["patches/patch_sample.asm"]

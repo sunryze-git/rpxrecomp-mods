@@ -1,0 +1,5 @@
+author = "Sample author"
+license = "CC0-1.0"
+source = "https://example.com/sample-data-patch"
+summary = "Shows a mod that patches data."
+changes = ["gameplay"]

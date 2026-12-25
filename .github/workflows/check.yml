@@ -1,0 +1,40 @@
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mods:
+    name: Mods
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: catalog
+      - name: Get the mods before the change
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - name: Get rpxrecomp
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          repository: sunryze-git/rpxrecomp
+          path: rpxrecomp
+      - name: Build rpxrecomp
+        run: cargo build --release --locked --manifest-path rpxrecomp/Cargo.toml
+      - name: Test the tools
+        run: RPXRECOMP="$PWD/rpxrecomp/target/release/rpxrecomp" python3 catalog/tests/catalog_test.py
+      - name: Check the mods
+        run: python3 catalog/tools/catalog.py check --base base/mods --rpxrecomp rpxrecomp/target/release/rpxrecomp
