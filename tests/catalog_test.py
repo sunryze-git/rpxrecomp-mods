@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+COMMIT = "0123456789" * 4
 RPXRECOMP = os.environ.get("RPXRECOMP", "rpxrecomp")
 
 
@@ -69,6 +70,17 @@ class CatalogTest(unittest.TestCase):
                 self.edit(self.content / "mod.toml", line, "")
                 self.refuses(message)
                 (self.content / "mod.toml").write_text(before)
+
+    def test_mods_are_on(self):
+        with (self.content / "mod.toml").open("a") as file:
+            file.write("enabled = false\n")
+        self.refuses("has enabled = false")
+
+    def test_build_needs_a_commit(self):
+        for args in ((), ("--commit", "main")):
+            done = self.run_tool("build", self.root / "index.json", *args)
+            self.assertEqual(done.returncode, 2)
+            self.assertIn("build needs --commit", done.stderr)
 
     def test_unreadable_manifest(self):
         self.edit(self.content / "mod.toml", "0.1.0", "0.1")
@@ -223,16 +235,16 @@ class CatalogTest(unittest.TestCase):
 
     def test_index(self):
         first, second = self.root / "first.json", self.root / "second.json"
-        self.assertEqual(self.run_tool("build", first).returncode, 0)
+        self.assertEqual(self.run_tool("build", first, "--commit", COMMIT).returncode, 0)
         # The same mods, made in another order.
         shutil.move(self.mods, self.root / "moved")
         for mod in ("sample-data-patch", "sample-content", "sample-cemu-patch"):
             shutil.copytree(self.root / "moved" / mod, self.mods / mod)
-        self.assertEqual(self.run_tool("build", second).returncode, 0)
+        self.assertEqual(self.run_tool("build", second, "--commit", COMMIT).returncode, 0)
         self.assertEqual(first.read_bytes(), second.read_bytes())
 
         index = json.loads(first.read_text())
-        self.assertEqual(index["format"], 1)
+        self.assertEqual((index["format"], index["commit"]), (1, COMMIT))
         self.assertEqual([mod["id"] for mod in index["mods"]], [self.patch.name, self.content.name, self.data.name])
         for mod in index["mods"]:
             folder = self.mods / mod["id"]
@@ -252,7 +264,7 @@ class CatalogTest(unittest.TestCase):
 
     def test_no_index_for_bad_mods(self):
         (self.content / "notes.txt").write_text("text")
-        self.assertEqual(self.run_tool("build", self.root / "index.json").returncode, 1)
+        self.assertEqual(self.run_tool("build", self.root / "index.json", "--commit", COMMIT).returncode, 1)
         self.assertFalse((self.root / "index.json").exists())
 
 

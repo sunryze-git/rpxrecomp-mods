@@ -1,0 +1,61 @@
+name: Publish the index
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: catalog
+      - name: Get rpxrecomp
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          repository: sunryze-git/rpxrecomp
+          path: rpxrecomp
+      - name: Build rpxrecomp
+        run: cargo build --release --locked --manifest-path rpxrecomp/Cargo.toml
+      - name: Build the index
+        run: python3 catalog/tools/catalog.py build index.json --commit "$GITHUB_SHA" --rpxrecomp rpxrecomp/target/release/rpxrecomp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: index
+          path: index.json
+
+  # Only this job can write, and it runs nothing from the mods or from rpxrecomp.
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: index
+      - name: Replace the index branch with one commit
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --quiet --initial-branch=index branch
+          mv index.json branch/
+          cd branch
+          git add index.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Index of $GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            push --force "https://github.com/$GITHUB_REPOSITORY" index

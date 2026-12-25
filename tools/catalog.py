@@ -153,6 +153,8 @@ def check_mod(rpxrecomp: str, mod: Path, base: Path | None) -> tuple[dict, list[
     titles = manifest.get("title_id", [])
     if not titles:
         problems.append("mod.toml has no title_ids. Add the game's")
+    if manifest["enabled"][0] != "true":
+        problems.append("mod.toml has enabled = false. Remove it, because an installed mod is on")
     for key in ("plugin", "code_hook"):
         if key in manifest:
             problems.append(f"mod.toml has {key}{'s' * (key != 'plugin')}. The catalog does not take native code")
@@ -195,12 +197,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check", "build"))
     parser.add_argument("output", type=Path, nargs="?", help="the index.json that build writes")
+    parser.add_argument("--commit", help="the commit that build reads, where programs download the files")
     parser.add_argument("--mods", type=Path, default=Path(__file__).parent.parent / "mods")
     parser.add_argument("--base", type=Path, help="the mods folder before the change, to check that versions rise")
     parser.add_argument("--rpxrecomp", default="rpxrecomp", help="the rpxrecomp program, if it is not in PATH")
     args = parser.parse_args()
     if (args.command == "build") != (args.output is not None):
         parser.error("build needs the file to write, and check takes none")
+    if args.command == "build" and not re.fullmatch("[0-9a-f]{40}", args.commit or ""):
+        parser.error("build needs --commit with the whole hash of the commit")
     for folder in filter(None, (args.mods, args.base)):
         if not folder.is_dir():
             parser.error(f"{folder} is not a folder")
@@ -213,7 +218,7 @@ def main() -> int:
     if problems:
         return 1
     if args.output:
-        text = json.dumps({"format": FORMAT, "mods": index}, ensure_ascii=False, indent=1)
+        text = json.dumps({"format": FORMAT, "commit": args.commit, "mods": index}, ensure_ascii=False, indent=1)
         args.output.write_text(text + "\n", encoding="utf-8")
     print(f"{len(index)} mods are fine")
     return 0
