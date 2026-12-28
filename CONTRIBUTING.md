@@ -64,9 +64,9 @@ You need Python 3.11 or newer and the `rpxrecomp` program.
 It says what to fix. For an update, also compare with the published mods to see whether the version must rise:
 
     git fetch https://github.com/sunryze-git/rpxrecomp-mods main
-    git worktree add ../published FETCH_HEAD
-    python3 tools/catalog.py check --base ../published/mods --rpxrecomp path/to/rpxrecomp
-    git worktree remove ../published
+    git worktree add .worktrees/published FETCH_HEAD
+    python3 tools/catalog.py check --base .worktrees/published/mods --rpxrecomp path/to/rpxrecomp
+    git worktree remove .worktrees/published
 
 Then import the folder on Cafe's Mods page and play the game with it.
 
